@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Cờ Tỷ Phú Việt Nam – Thế Giới Của Thoại</title>
+<style>
+:root{--bg:#101827;--panel:#1c293b;--line:#34445a;--gold:#ffd166;--mint:#7ce0b5;--text:#f5f7fb;--muted:#aebbd0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101827,#17263a);color:var(--text);font-family:system-ui,Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:16px}.brand{font-size:25px;font-weight:900;letter-spacing:.5px}.sub{color:var(--muted);font-size:13px;margin:2px 0 16px}
+.card{background:rgba(28,41,59,.96);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0;box-shadow:0 8px 25px #0003}
+h2{font-size:17px;margin:0 0 12px}label{display:block;color:var(--muted);font-size:12px;margin:9px 0 5px}
+input,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px;background:#111d2d;color:var(--text);width:100%}
+button{background:var(--gold);color:#182333;font-weight:800;border:0;cursor:pointer;margin-top:8px}button.secondary{background:#2d4058;color:white;border:1px solid #50637b}button:disabled{opacity:.45}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5}.status{padding:10px;border-radius:10px;background:#111d2d;color:var(--mint);font-size:13px;white-space:pre-wrap}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:9px}.player{border:1px solid var(--line);padding:10px;border-radius:12px;display:flex;gap:9px;align-items:center}.player.active{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#40516a;border:2px solid var(--gold)}.pname{font-weight:800}.money{color:var(--mint);font-weight:800;font-size:13px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:10px}.tile{min-height:88px;background:linear-gradient(160deg,#fff4c9,#e6d9ad);color:#1c2632;border-radius:13px;padding:6px 3px;text-align:center;font-size:10px;box-shadow:0 3px 0 #0002;display:flex;flex-direction:column;justify-content:space-between;border:2px solid #fff8;position:relative}.tile .price{font-weight:800}.tile .tokens{display:flex;justify-content:center;gap:3px}.token{width:19px;height:19px;border-radius:50%;object-fit:cover;border:2px solid #172333}.tile.special{background:linear-gradient(145deg,#b7f4d3,#72cfae)} .tile .emoji{font-size:19px} .tile.owned{background:linear-gradient(145deg,#fff0a6,#ffd166)} .tile .ownerTag{font-size:9px;color:#7b3e00;font-weight:900} .propertyBox{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.propertyChip{background:#31445d;border:1px solid #58708e;border-radius:9px;padding:5px 8px;font-size:11px}.thoaiBanner{background:linear-gradient(90deg,#ffdf8a,#ff9f68);color:#41250b;padding:10px;border-radius:12px;font-weight:900;text-align:center;margin:8px 0}.tile.owned{outline:3px solid #79c7a5}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions button{margin:0}.log{max-height:150px;overflow:auto;font-size:12px;color:#d1d9e5;line-height:1.6}.foot{color:#8fa0b8;font-size:11px;text-align:center;margin:18px 0}
+@media(min-width:720px){.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;align-items:start}.board .tile{min-height:95px;font-size:12px}}
+</style>
+</head>
+<body><main class="wrap">
+<div class="brand">🎲 CỜ TỶ PHÚ VIỆT NAM <span style="color:var(--gold)">ONLINE</span></div><div class="sub">THẾ GIỚI CỦA THOẠI · Sở hữu 34 tỉnh thành · 2 người chơi</div><div class="thoaiBanner">🏆 CHÀO MỪNG ĐẾN VỚI ĐẾ CHẾ CỦA THOẠI! 🏆</div>
+<section id="setup" class="card">
+<h2>🎮 Tạo phòng hoặc tham gia</h2>
+<label>Tên nhân vật</label><input id="name" maxlength="18" placeholder="Ví dụ: Thoại">
+<label>Ảnh khuôn mặt (không bắt buộc)</label><input id="avatar" type="file" accept="image/*">
+<div class="row"><button id="create">TẠO PHÒNG</button><button id="join" class="secondary">VÀO PHÒNG</button></div>
+<label>Mã phòng (khi tham gia)</label><input id="roomCode" maxlength="6" placeholder="Nhập mã 6 ký tự">
+<div class="hint">Người tạo phòng gửi mã 6 ký tự cho người chơi thứ hai. Ảnh được lưu trong dữ liệu phòng Supabase dưới dạng ảnh thu nhỏ.</div>
+</section>
+<section id="game" class="hidden">
+<div class="card"><div class="row" style="align-items:center"><div><b>PHÒNG: <span id="codeLabel"></span></b><div class="hint" id="turnText">Đang chờ người chơi...</div></div><button id="copy" class="secondary" style="max-width:130px">CHÉP MÃ</button></div></div>
+<div class="layout"><div class="card"><h2>🗺️ Bàn cờ</h2><div id="board" class="board"></div></div>
+<div><div class="card"><h2>👥 Người chơi</h2><div id="players" class="players"></div></div>
+<div class="card"><h2>🎲 Điều khiển lượt</h2><div class="actions"><button id="roll">🎲 TUNG XÚC XẮC</button><button id="buy" class="secondary">🏡 MUA TỈNH</button><button id="endTurn" class="secondary">➡️ KẾT THÚC LƯỢT</button></div><div id="rollResult" class="status" style="margin-top:9px">Chờ lượt chơi...</div><div><b>🏘️ BẤT ĐỘNG SẢN CỦA BẠN</b><div id="myProperties" class="propertyBox"></div></div><div class="hint" style="margin-top:8px">Qua ô BẮT ĐẦU: +200. Ghé THƯỞNG THOẠI: nhận +300. Mua tỉnh thành để thu tiền thuê từ đối thủ.</div></div>
+<div class="card"><h2>📜 Nhật ký</h2><div id="log" class="log"></div></div></div></div>
+<div id="msg" class="status" style="margin-top:12px">Đang kết nối...</div>
+</section>
+<div class="foot">Bản MVP · Tiền chỉ dùng trong trò chơi, không có giá trị quy đổi.</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Điền Project URL và anon key sau khi tạo Supabase project. Không bao giờ đặt service_role key ở đây. */
+const SUPABASE_URL = "https://ypkmjbporapvxznrionf.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inlwa21qYnBvcmFwdnh6bnJsb25mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg2ODM4ODQsImV4cCI6MjExNDI1OTg4NH0.LFM3jfmLBp-Li9Q8VhU-2LAOJ0-G7ver5GeakOh7pNg";
+const sb = (window.supabase && SUPABASE_URL.startsWith("https://") && !SUPABASE_ANON_KEY.startsWith("PASTE_"))
+ ? window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY) : null;
+const $=id=>document.getElementById(id);
+const spaces=[
+["BẮT ĐẦU", "start", 0, "🚩"],
+["Hà Nội", "land", 100, "🏙️"],
+["Huế", "land", 120, "🏙️"],
+["Lai Châu", "land", 140, "🏙️"],
+["Điện Biên", "land", 160, "🏙️"],
+["Sơn La", "land", 180, "🏙️"],
+["Lạng Sơn", "land", 200, "🏙️"],
+["THUẾ ĐẤT", "tax", 100, "🧾"],
+["Quảng Ninh", "land", 220, "🏙️"],
+["Thanh Hóa", "land", 240, "🏙️"],
+["Nghệ An", "land", 260, "🏙️"],
+["Hà Tĩnh", "land", 280, "🏙️"],
+["Cao Bằng", "land", 300, "🏙️"],
+["Tuyên Quang", "land", 320, "🏙️"],
+["CƠ HỘI", "chance", 0, "🎁"],
+["Lào Cai", "land", 340, "🏙️"],
+["Thái Nguyên", "land", 360, "🏙️"],
+["Phú Thọ", "land", 380, "🏙️"],
+["Bắc Ninh", "land", 400, "🏙️"],
+["Hưng Yên", "land", 420, "🏙️"],
+["Hải Phòng", "land", 440, "🏙️"],
+["THƯỞNG THOẠI", "thoai", 0, "👑"],
+["Ninh Bình", "land", 460, "🏙️"],
+["Quảng Trị", "land", 480, "🏙️"],
+["Đà Nẵng", "land", 500, "🏙️"],
+["Quảng Ngãi", "land", 520, "🏙️"],
+["Gia Lai", "land", 540, "🏙️"],
+["Khánh Hòa", "land", 560, "🏙️"],
+["BÃI ĐỖ", "special", 0, "🅿️"],
+["Lâm Đồng", "land", 580, "🏙️"],
+["Đắk Lắk", "land", 600, "🏙️"],
+["TP. Hồ Chí Minh", "land", 620, "🏙️"],
+["Đồng Nai", "land", 640, "🏙️"],
+["Tây Ninh", "land", 660, "🏙️"],
+["Cần Thơ", "land", 680, "🏙️"],
+["VỀ ĐÍCH", "special", 0, "🏁"],
+["Vĩnh Long", "land", 700, "🏙️"],
+["Đồng Tháp", "land", 720, "🏙️"],
+["Cà Mau", "land", 740, "🏙️"],
+["An Giang", "land", 760, "🏙️"]
+];
+let room=null, me=null, channel=null, snapshot=null, lastPosition=null;
+function say(t){$("msg").textContent=t}
+function safeName(){return ($("name").value.trim()||"Người chơi").slice(0,18)}
+async function avatarData(){const f=$("avatar").files[0];if(!f)return "";if(f.size>5*1024*1024)throw Error("Ảnh tối đa 5 MB.");return await new Promise((resolve,reject)=>{const im=new Image(),r=new FileReader();r.onload=()=>{im.onload=()=>{const c=document.createElement("canvas");c.width=160;c.height=160;const x=c.getContext("2d"),s=Math.max(160/im.width,160/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(160-w)/2,(160-h)/2,w,h);resolve(c.toDataURL("image/jpeg",.72))};im.onerror=reject;im.src=r.result};r.onerror=reject;r.readAsDataURL(f)})}
+function needDb(){if(!sb){say("Cần cấu hình Supabase trước: điền Project URL và anon key trong index.html.");return false}return true}
+async function rpc(name,args){const {data,error}=await sb.rpc(name,args);if(error)throw error;return data}
+async function createRoom(){try{if(!needDb())return;const av=await avatarData();const token=crypto.randomUUID();const r=await rpc("create_game_room",{p_name:safeName(),p_avatar:av,p_token:token});room=r.room_code;me={token,player_no:1};enterGame();}catch(e){say("Không tạo được phòng: "+e.message)}}
+async function joinRoom(){try{if(!needDb())return;const code=$("roomCode").value.trim().toUpperCase();if(code.length!==6)throw Error("Mã phòng gồm 6 ký tự.");const av=await avatarData();const token=crypto.randomUUID();const r=await rpc("join_game_room",{p_code:code,p_name:safeName(),p_avatar:av,p_token:token});room=code;me={token,player_no:2};enterGame()}catch(e){say("Không vào được phòng: "+e.message)}}
+function enterGame(){ $("setup").classList.add("hidden");$("game").classList.remove("hidden");$("codeLabel").textContent=room;subscribe();refresh();say("Đã vào phòng. Chờ người chơi...");}
+function subscribe(){if(channel)sb.removeChannel(channel);channel=sb.channel("room-"+room).on("postgres_changes",{event:"*",schema:"public",table:"game_rooms",filter:"room_code=eq."+room},()=>refresh()).on("postgres_changes",{event:"*",schema:"public",table:"game_players",filter:"room_code=eq."+room},()=>refresh()).subscribe();}
+async function refresh(){if(!sb||!room)return;try{const {data,error}=await sb.rpc("get_game_state",{p_code:room,p_token:me.token});if(error)throw error;snapshot=data;render()}catch(e){say("Không tải được trạng thái: "+e.message)}}
+function render(){if(!snapshot)return;const ps=snapshot.players||[];$("players").innerHTML=ps.map(p=>`<div class="player ${p.player_no===snapshot.current_turn?"active":""}"><img class="avatar" src="${p.avatar||""}" onerror="this.style.visibility='hidden'"><div><div class="pname">${esc(p.name)}</div><div class="money">$${p.money}</div><div class="hint">Ô ${p.position+1} · ${p.properties.length} đất</div></div></div>`).join("");
+$("turnText").textContent=snapshot.status==="finished"?"Trò chơi kết thúc":snapshot.current_turn===me.player_no?"Đến lượt bạn":"Đang chờ đối thủ";
+$("roll").disabled=snapshot.status!=="playing"||snapshot.current_turn!==me.player_no||ps.length<2;
+const current=ps.find(p=>p.player_no===me.player_no);const owner=snapshot.properties[String(current?.position)];
+$("buy").disabled=snapshot.status!=="playing"||snapshot.current_turn!==me.player_no||!current||!!owner||!spaces[current.position]||spaces[current.position][1]!=="land";
+$("endTurn").disabled=snapshot.status!=="playing"||snapshot.current_turn!==me.player_no;
+$("myProperties").innerHTML=(current?.properties||[]).map(i=>`<span class="propertyChip">🏡 ${spaces[i]?.[0]||"Tỉnh thành"}</span>`).join("")||'<span class="hint">Bạn chưa sở hữu tỉnh thành nào.</span>';
+$("rollResult").textContent=snapshot.last_message||"Sẵn sàng tung xúc xắc.";
+$("log").innerHTML=(snapshot.logs||[]).slice().reverse().map(x=>"• "+esc(x)).join("<br>");
+drawBoard(ps,snapshot.properties||{});}
+function drawBoard(ps,props){$("board").innerHTML=spaces.map((s,i)=>{const owner=props[String(i)];const tokens=ps.filter(p=>p.position===i).map(p=>p.avatar?`<img class="token" src="${p.avatar}" title="${esc(p.name)}">`:`<span class="token" title="${esc(p.name)}">🙂</span>`).join("");return `<div class="tile ${s[1]==="land"?"":"special"} ${owner?.owner?"owned":""}"><span class="emoji">${s[3]||"🏙️"}</span><b>${s[0]}</b><span class="price">${s[2]?"$"+s[2]:""}</span><div class="tokens">${tokens}</div>${owner?.owner?`<span class="ownerTag">👑 Chủ P${owner.owner}</span>`:""}</div>`}).join("")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function act(fn,args={}){try{const r=await rpc(fn,{p_code:room,p_token:me.token,...args});say(r.message||"Đã cập nhật.");await refresh()}catch(e){say("Thao tác không thành công: "+e.message)}}
+$("create").onclick=createRoom;$("join").onclick=joinRoom;$("roll").onclick=()=>act("roll_game_dice");$("buy").onclick=()=>act("buy_current_property");$("endTurn").onclick=()=>act("end_game_turn");$("copy").onclick=async()=>{await navigator.clipboard.writeText(room);say("Đã chép mã phòng "+room)};
+</script></body></html>
